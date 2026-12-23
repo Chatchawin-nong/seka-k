@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณค่า K เทศบาลตำบลเซกา</title>
+<meta name="claude:search" content="เครื่องมือคำนวณค่า K หรือเงินเพิ่มลดค่างานก่อสร้างตามสัญญาแบบปรับราคาได้ ของเทศบาลตำบลเซกา ใส่ข้อมูลสัญญา เลือกเดือน อัปโหลดไฟล์ BOQ แล้วแยกรายการที่คิดค่า K ได้ แสดงวิธีคิดทีละบรรทัด มีคำอธิบายมาตรการพิเศษปี 2569 ตารางดัชนี และสูตร 35 ประเภทงาน หน้าตาโทนเขียวเข้มและทอง">
+<link rel="icon" href="assets/logo.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/logo.png" alt="ตราเทศบาลตำบลเซกา" width="84" height="84">
+  <div>
+    <h1>คำนวณค่า K</h1>
+    <p>เทศบาลตำบลเซกา จังหวัดบึงกาฬ · เงินเพิ่มหรือลดค่างานก่อสร้างตามสัญญาแบบปรับราคาได้</p>
+  </div>
+</header>
+<nav class="tabs" aria-label="เมนูหลัก">
+  <a href="#calc">คำนวณ</a><a href="#learn">เรียนรู้ค่า K</a><a href="#index">ตารางดัชนี</a><a href="#check">ตรวจความถูกต้อง</a>
+</nav>
+
+<main>
+<section id="measure" class="card measure" aria-label="สถานะมาตรการพิเศษปี 2569"></section>
+
+<!-- ================= คำนวณ ================= -->
+<div data-view="calc">
+  <div class="actions head-actions">
+    <button id="demo" type="button">ลองดูตัวอย่าง</button>
+    <button id="saveJob" type="button">บันทึกไฟล์งาน</button>
+    <button id="openJob" type="button">เปิดไฟล์งาน</button>
+    <input id="jobFile" type="file" accept=".json" hidden>
+    <button id="reset" type="button">เริ่มงานใหม่</button>
+    <span class="muted">ระบบจำข้อมูลไว้ในเครื่องนี้ให้อัตโนมัติ</span>
+  </div>
+  <p id="demoNote" class="notice warn" hidden>กำลังแสดงข้อมูลตัวอย่างที่สมมติขึ้น กด "เริ่มงานใหม่" เมื่อต้องการใช้งานจริง</p>
+
+  <section class="card">
+    <h2><b>1</b> ข้อมูลสัญญา</h2>
+    <div class="form">
+      <label class="wide">ชื่อโครงการ<input id="cName" type="text" maxlength="250"></label>
+      <label>เลขที่สัญญา<input id="cNo" type="text" maxlength="60"></label>
+      <label>ผู้รับจ้าง<input id="cBy" type="text" maxlength="150"></label>
+      <label>ค่างานตามสัญญา (บาท)<input id="cAmt" type="text" inputmode="decimal" placeholder="เช่น 2,500,000.00"></label>
+      <label>ประเภทโครงการ<select id="cType"></select></label>
+    </div>
+    <div class="ask">
+      <p class="q">ประกาศและสัญญาระบุว่าเป็น "สัญญาแบบปรับราคาได้" หรือไม่</p>
+      <div class="radios" id="adj">
+        <label><input type="radio" name="adj" id="adjY" value="yes"> ระบุไว้</label>
+        <label><input type="radio" name="adj" id="adjN" value="no"> ไม่ได้ระบุ</label>
+        <label><input type="radio" name="adj" id="adjU" value="unsure"> ยังไม่ได้ตรวจ</label>
+      </div>
+      <p id="adjNote" class="notice" hidden></p>
+    </div>
+    <div class="dates">
+      <div class="date"><span class="lab">วันลงนามในสัญญา</span><div data-date="signD"></div></div>
+      <div class="date"><span class="lab">เดือนที่เปิดซองหรือเสนอราคา</span><div data-date="openM" data-month></div>
+        <details class="hint"><summary>ใช้วันไหนเป็นวันเปิดซอง</summary>
+          <p>e-bidding ใช้วันที่ผู้รับจ้างเสนอราคาในระบบ วิธีคัดเลือกใช้วันยื่นซองข้อเสนอ วิธีเฉพาะเจาะจงใช้วันยื่นข้อเสนอราคา</p>
+          <p>ถ้ามีการต่อรองราคา ให้ใช้วันที่ต่อรองราคาเป็นที่ยุติ ซึ่งหมายถึงวันที่คณะกรรมการมีมติรับราคาที่ต่อรอง และต้องมีเอกสารยืนยันวันนั้น ไม่ใช่วันลงนามสัญญา</p>
+          <p class="src">สำนักงบประมาณ หนังสือเวียน มิ.ย. 2561 เรื่องวันเปิดซอง และ นร 0731.1/22941 ลว. 30 ก.ย. 2564</p></details></div>
+      <div class="date" id="apprBox"><span class="lab">เดือนที่นายกเทศมนตรีเห็นชอบราคากลาง</span><div data-date="apprM" data-month></div>
+        <p class="hint">ต้องใช้ เพราะสัญญานี้ลงนามในช่วงมาตรการพิเศษ</p></div>
+      <div class="date"><span class="lab">วันสิ้นสุดสัญญา (รวมที่ขยายเวลาแล้ว)</span><div data-date="endD"></div></div>
+      <div class="date"><span class="lab">วันที่เทศบาลประทับรับหนังสือขอค่า K (ถ้ามี)</span><div data-date="reqD"></div></div>
+    </div>
+    <div class="ask" id="claimBox">
+      <p class="q">ผู้รับจ้างยื่นขอใช้มาตรการช่วยเหลือปี 2569 แล้วหรือยัง</p>
+      <div class="radios" id="claim">
+        <label><input type="radio" name="claim" id="claimY" value="yes"> เทศบาลรับหนังสือแล้ว ไม่เกิน 29 ธ.ค. 2569</label>
+        <label><input type="radio" name="claim" id="claimW" value="notyet"> ยังไม่ยื่น</label>
+        <label><input type="radio" name="claim" id="claimN" value="no"> ไม่ขอใช้ หรือยื่นเกินกำหนด</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b> งวดงานและวันส่งมอบ</h2>
+    <p class="muted">เดือนที่ส่งมอบงานคือเดือนที่ใช้หาดัชนีราคา ให้ดูจากหนังสือส่งมอบงานที่มีตรารับของเทศบาล ไม่ใช่วันตรวจรับงาน</p>
+    <div id="insts"></div>
+    <div class="actions"><button id="addInst" type="button">เพิ่มงวดงาน</button></div>
+    <details class="hint"><summary>หนังสือส่งมอบลงวันที่คนละเดือนกับวันที่เทศบาลรับ ใช้วันไหน</summary>
+      <p>คู่มือสำนักงบประมาณ (น.29) ใช้เดือนที่ผู้รับจ้างมีหนังสือส่งมอบงาน ซึ่งต้องมีการประทับตรารับตามระเบียบ ถ้าสองวันนี้อยู่คนละเดือน หรือคร่อมวันที่ 30 ก.ย. 2569 ผลอาจต่างกัน แนะนำใช้วันที่เทศบาลลงรับ และหารือสำนักงบประมาณก่อนจ่ายหรือเรียกคืนเงิน</p></details>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b> แยกรายการที่คิดค่า K ได้</h2>
+    <p class="muted">ใส่ไฟล์ BOQ ของผู้รับจ้างที่แนบท้ายสัญญา ระบบจะเสนอว่ารายการไหนคิดได้และใช้สูตรใด แล้วให้ท่านตรวจอีกครั้ง ไฟล์ถูกอ่านในเครื่องของท่านเท่านั้น ไม่ถูกส่งไปที่ใด</p>
+    <div id="drop" class="drop">
+      <p><strong>ลากไฟล์มาวางที่นี่</strong></p>
+      <button id="pick" type="button" class="primary">เลือกไฟล์</button>
+      <p class="muted">Excel, Word, CSV หรือ PDF ที่คัดลอกตัวอักษรได้ (ไม่รองรับภาพสแกน)</p>
+      <input id="file" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.docx,.pdf" hidden>
+    </div>
+    <div class="actions">
+      <button id="pasteOpen" type="button">วางตารางจาก Excel</button>
+      <button id="addRow" type="button">พิมพ์รายการเอง</button>
+      <button id="reclass" type="button">จำแนกใหม่ทั้งหมด</button>
+      <button id="clearRows" type="button">ลบทุกรายการ</button>
+    </div>
+    <div id="pasteBox" hidden>
+      <label for="pasteText">คัดลอกตารางใน Excel แล้ววางที่นี่<textarea id="pasteText" rows="6"></textarea></label>
+      <button id="pasteGo" type="button" class="primary">อ่านตารางที่วาง</button>
+    </div>
+    <p id="fileMsg" class="status" aria-live="polite"></p>
+    <div id="importer" class="importer" hidden></div>
+    <div id="rowsBox"></div>
+  </section>
+
+  <section class="card" id="resultCard">
+    <h2><b>4</b> ผลการคำนวณ</h2>
+    <div id="result" aria-live="polite"></div>
+    <div class="actions" id="outActions" hidden>
+      <button id="print" type="button" class="primary">พิมพ์ใบคำนวณ</button>
+      <button id="copyReport" type="button">คัดลอกใบคำนวณไปวางใน Word</button>
+      <span id="copyMsg" class="status" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+
+<!-- ================= เรียนรู้ ================= -->
+<div data-view="learn" hidden>
+  <section class="card prose">
+    <h2>ค่า K คืออะไร</h2>
+    <p>งานก่อสร้างใช้เวลานาน ราคาวัสดุและน้ำมันในวันส่งงานอาจต่างจากวันที่ผู้รับจ้างเสนอราคามาก รัฐจึงใช้ <b>สัญญาแบบปรับราคาได้</b> ค่า K คือตัวเลขที่บอกว่าต้นทุนเปลี่ยนไปเท่าไร</p>
+    <div class="scale" role="img" aria-label="ค่า K ต่ำกว่า 0.960 เรียกเงินคืน ระหว่าง 0.960 ถึง 1.040 ไม่ปรับราคา สูงกว่า 1.040 จ่ายเพิ่ม">
+      <div class="z bad"><b>K ต่ำกว่า 0.960</b><span>ราคาลดลงมาก เทศบาลเรียกเงินคืน</span></div>
+      <div class="z mid"><b>0.960 ถึง 1.040</b><span>เปลี่ยนไม่เกิน 4% ไม่ปรับราคา</span></div>
+      <div class="z good"><b>K สูงกว่า 1.040</b><span>ราคาขึ้นมาก จ่ายเพิ่มให้ผู้รับจ้าง</span></div>
+    </div>
+    <p>ปรับเงินเฉพาะ <b>ส่วนที่เกิน 4%</b> เท่านั้น เช่น K = 1.071 จ่ายเพิ่ม 0.031 ของค่างาน ค่างาน 1,000,000 บาท จ่ายเพิ่ม 31,000 บาท</p>
+    <p>เทศบาลต้องคิดค่า K ทุกงวดแม้ผู้รับจ้างไม่ขอ เพราะถ้าค่า K ต่ำกว่าเกณฑ์ เทศบาลมีหน้าที่เรียกเงินคืน</p>
+  </section>
+
+  <section class="card prose">
+    <h2>คิดอย่างไร</h2>
+    <ol>
+      <li><b>ดูสัญญา</b> ประกาศและสัญญาต้องระบุว่าเป็นแบบปรับราคาได้ และกำหนดสูตรของงานประเภทนั้นไว้</li>
+      <li><b>แยกรายการ</b> ตัดรายการที่ไม่อยู่ในข่ายออก แล้วแยกที่เหลือตามสูตร ขั้นนี้พลาดบ่อยที่สุด</li>
+      <li><b>หาดัชนีสองเดือน</b> เดือนที่เปิดซอง (เดือนฐาน) กับเดือนที่ส่งมอบงาน จากดัชนีกระทรวงพาณิชย์ ปีฐาน 2530</li>
+      <li><b>คำนวณ</b> หารดัชนีให้เสร็จก่อน ตัดเหลือทศนิยม 3 ตำแหน่ง คูณสัมประสิทธิ์ ตัดเหลือ 3 ตำแหน่งอีกครั้ง แล้วรวม ห้ามปัดเศษ</li>
+      <li><b>หักเกณฑ์</b> เอาเฉพาะส่วนที่เกินไปคูณค่างาน</li>
+    </ol>
+    <p>ค่างานที่ใช้คือราคาตาม BOQ ของผู้รับจ้าง รวม Factor F แล้ว ไม่หักเงินล่วงหน้า และต้องหักวัสดุที่เทศบาลเป็นผู้จัดหาออก</p>
+  </section>
+
+  <section class="card prose">
+    <h2>มาตรการพิเศษจากสถานการณ์สู้รบในตะวันออกกลาง ปี 2569</h2>
+    <p>คณะรัฐมนตรีมีมติเมื่อ 19 พ.ค. 2569 ผ่อนผันวิธีคำนวณเป็นการชั่วคราว 2 เรื่อง</p>
+    <div class="scroll"><table>
+      <thead><tr><th>เรื่อง</th><th>ใช้กับ</th><th>เปลี่ยนอะไร</th></tr></thead>
+      <tbody>
+        <tr><td>หัก 2% แทน 4%</td><td>งวดงานที่ส่งมอบ 28 ก.พ. ถึง 30 ก.ย. 2569</td><td>จ่ายเพิ่มเมื่อ K เกิน 1.020 เรียกคืนเมื่อ K ต่ำกว่า 0.980</td></tr>
+        <tr><td>เปลี่ยนเดือนฐาน</td><td>สัญญาที่ลงนาม 28 ก.พ. ถึง 30 ก.ย. 2569</td><td>ใช้เดือนที่หัวหน้าหน่วยงานเห็นชอบราคากลาง แทนเดือนเปิดซอง</td></tr>
+      </tbody></table></div>
+    <h3>ยังบังคับใช้อยู่หรือไม่</h3>
+    <ul>
+      <li>งวดที่ส่งมอบตั้งแต่ <b>1 ต.ค. 2569</b> เป็นต้นไป กลับไปใช้เกณฑ์ 4% ตามปกติ</li>
+      <li>งวดที่ส่งมอบในช่วงมาตรการยังใช้ 2% ได้ แต่ผู้รับจ้างต้องยื่นหนังสือถึงเทศบาล <b>ไม่เกิน 29 ธ.ค. 2569</b> พ้นกำหนดถือว่าสละสิทธิ์ และให้กลับไปใช้เงื่อนไขเดิมในสัญญา</li>
+      <li>ถ้าเคยขอแบบ 4% ไปแล้ว ขอเพิ่มได้เฉพาะส่วนต่าง ถ้ายังไม่เคยขอ ให้ยื่นทั้ง 2% และ 4% ในคราวเดียว</li>
+      <li>กำหนดนี้ <b>ไม่ได้ขยาย</b> เวลา 90 วันตามสัญญา ผู้รับจ้างควรยื่นให้ทันกำหนดที่ถึงก่อน</li>
+    </ul>
+    <p class="muted">ตรวจหน้ารวมหนังสือค่า K ของสำนักงบประมาณเมื่อ 23 ธ.ค. 2569 ฉบับล่าสุดคือ ว 233 ไม่พบหนังสือขยายเวลา หากใช้งานหลังจากนั้น ให้เปิด <a href="https://www.bb.go.th/topic.php?gid=1366&mid=546" target="_blank" rel="noopener">หน้ารวมหนังสือค่า K</a> ตรวจอีกครั้ง</p>
+  </section>
+
+  <section class="card">
+    <h2>รายการที่ไม่คิดค่า K</h2>
+    <div class="cols">
+      <div><h3>งานอาคาร</h3><p>ระบบไฟฟ้าและประปาภายในบริเวณ หม้อแปลง มิเตอร์ เครื่องกำเนิดไฟฟ้า เครื่องสูบน้ำ เครื่องปรับอากาศ ลิฟท์ ถังดับเพลิง โต๊ะ เก้าอี้ ตู้ที่เคลื่อนย้ายได้ จัดสวน รั้วลวดหนามที่ไม่มีคานคอนกรีต</p></div>
+      <div><h3>งานทาง</h3><p>ป้ายจราจร ป้ายโครงการ ตีเส้นจราจร ไฟส่องสว่าง สัญญาณไฟ ราวกันอันตราย หมุดสะท้อนแสง หลักนำทาง หลักกิโลเมตร ปลูกหญ้า บล็อกปูพื้น</p></div>
+      <div><h3>ทุกงาน</h3><p>รื้อถอน ปักผัง สำนักงานชั่วคราว บ้านพักคนงาน นั่งร้าน งานทดสอบ และงานที่ไม่เข้านิยามสูตรใดเลย</p></div>
+    </div>
+    <p class="muted">คู่มือการตรวจสอบเงินชดเชยค่างานก่อสร้าง (ค่า K) สำนักงบประมาณ บทที่ 4 ข้อ 4 เป็นตัวอย่าง ไม่ใช่บัญชีที่ครบทุกรายการ</p>
+  </section>
+
+  <section class="card">
+    <h2>สูตร 35 ประเภทงาน</h2>
+    <label for="fSearch">ค้นหา<input id="fSearch" type="search" placeholder="เช่น ถนน ท่อ PVC บ่อพัก"></label>
+    <div class="scroll tall"><table id="fTable"><thead><tr><th>ข้อ</th><th>งาน</th><th>สูตร</th></tr></thead><tbody></tbody></table></div>
+    <h3>ตัวย่อดัชนี</h3>
+    <dl id="codes"></dl>
+    <p class="muted">ตัวห้อย t คือเดือนที่ส่งมอบงาน ตัวห้อย o คือเดือนฐาน</p>
+  </section>
+
+  <section class="card prose">
+    <h2>คำถามที่พบบ่อย</h2>
+    <details><summary>ผู้รับจ้างต้องยื่นขอภายในเมื่อไร</summary><p>ภายใน 90 วัน นับถัดจากวันส่งมอบงานงวดสุดท้าย ถึงวันที่เทศบาลประทับรับหนังสือขอ ถ้ายังไม่ส่งงวดสุดท้าย ขอเป็นรายงวดได้ การเรียกเงินคืนเป็นหน้าที่ของเทศบาล ไม่ต้องรอผู้รับจ้าง</p></details>
+    <details><summary>ใครเป็นผู้อนุมัติ</summary><p>สัญญาไม่เกิน 50 ล้านบาท หน่วยงานเจ้าของสัญญาพิจารณาอนุมัติเอง แล้วรายงานสำนักงบประมาณ ถ้าเกิน 50 ล้านบาท ต้องส่งให้สำนักงบประมาณพิจารณา โดยเทศบาลส่งผ่านกรมส่งเสริมการปกครองท้องถิ่น</p></details>
+    <details><summary>ผู้รับจ้างส่งงานช้า ใช้เดือนไหน</summary><p>ถ้าช้าเพราะความผิดของผู้รับจ้าง ให้เทียบค่า K ของเดือนสิ้นสุดสัญญากับเดือนส่งมอบจริง แล้วใช้ค่าที่น้อยกว่า (ผนวก ข หมวด ค ข้อ 5) แต่คู่มือข้อ 3.5 เขียนว่ากรณีเรียกเงินคืนให้ใช้ค่าที่มากกว่า โปรแกรมจึงแสดงทั้งสองแบบ และควรหารือสำนักงบประมาณก่อนเรียกคืน</p></details>
+    <details><summary>ดัชนีเดือนส่งมอบยังไม่ประกาศ ทำอย่างไร</summary><p>จ่ายค่างานตามสัญญาไปก่อน แล้วคิดค่า K เมื่อดัชนีออก ห้ามใช้เดือนใกล้เคียงแทน ปกติกระทรวงพาณิชย์ประกาศช่วงต้นเดือนถัดไป</p></details>
+    <details><summary>งานผสมยางพาราใช้สูตรไหน</summary><p>พาราแอสฟัลต์คอนกรีตใช้ 3.3 พาราสเลอรี่ซีลใช้ 3.2 และดินซีเมนต์ผสมยางพาราใช้ 2.1 ตามหนังสือสำนักงบประมาณ ว 124 ลว. 28 ส.ค. 2562</p></details>
+  </section>
+
+  <section class="card prose">
+    <h2>เอกสารอ้างอิง</h2>
+    <ul>
+      <li><a href="https://bbstore.bb.go.th/cms/1635304624_1192.pdf" target="_blank" rel="noopener">คู่มือการตรวจสอบเงินชดเชยค่างานก่อสร้าง (ค่า K) สำนักงบประมาณ ก.พ. 2555</a> มีมติ ครม. 22 ส.ค. 2532 และสูตรผนวก ข</li>
+      <li><a href="https://bbstore.bb.go.th/cms/1779943839_7644.pdf" target="_blank" rel="noopener">สำนักงบประมาณ ว 190 ลว. 28 พ.ค. 2569</a> วิธีปฏิบัติตามมาตรการพิเศษ</li>
+      <li><a href="https://bbstore.bb.go.th/cms/1787734341_8573.pdf" target="_blank" rel="noopener">สำนักงบประมาณ ว 233 ลว. 20 ส.ค. 2569</a> กำหนดเวลายื่นขอ</li>
+      <li><a href="https://bbstore.bb.go.th/cms/1635305326_1773.pdf" target="_blank" rel="noopener">สำนักงบประมาณ มิ.ย. 2561</a> เรื่องวันเปิดซอง และ <a href="https://bbstore.bb.go.th/cms/1635305613_3691.pdf" target="_blank" rel="noopener">ว 124 ลว. 28 ส.ค. 2562</a> เรื่องยางพารา</li>
+      <li><a href="https://index.tpso.go.th/escalation-factors/report-monthly" target="_blank" rel="noopener">ดัชนีค่า K กระทรวงพาณิชย์ (สนค.)</a></li>
+      <li>แนวทางการแยกรายการและขั้นตอนตรวจ ศึกษาจากสกิลของโยธาไทย (<a href="https://yotathai.com" target="_blank" rel="noopener">yotathai.com</a>) อ่านเพิ่มที่ <a href="https://k.yotathai.com" target="_blank" rel="noopener">เว็บความรู้ค่า K</a> และ <a href="https://app.yotathai.com/k/" target="_blank" rel="noopener">K-INDEX</a></li>
+    </ul>
+  </section>
+</div>
+
+<!-- ================= ตารางดัชนี ================= -->
+<div data-view="index" hidden>
+  <section class="card">
+    <h2>ดัชนีราคาที่ใช้คำนวณค่า K</h2>
+    <p id="indexInfo" class="muted"></p>
+    <label class="inline" for="ixYear">ปี พ.ศ.<select id="ixYear"></select></label>
+    <div class="scroll"><table id="ixTable" class="nums"></table></div>
+    <p class="muted">ปีฐาน 2530 = 100 ก่อนอนุมัติจ่ายหรือเรียกคืน ให้พิมพ์ประกาศจาก <a href="https://index.tpso.go.th/escalation-factors/report-monthly" target="_blank" rel="noopener">เว็บ สนค.</a> แนบเรื่อง และเทียบตัวเลขกับใบคำนวณ เพราะกระทรวงพาณิชย์อาจแก้ดัชนีย้อนหลัง</p>
+  </section>
+</div>
+
+<!-- ================= ตรวจความถูกต้อง ================= -->
+<div data-view="check" hidden>
+  <section class="card">
+    <h2>โปรแกรมตรวจตัวเอง</h2>
+    <p class="muted">ทดสอบใหม่ทุกครั้งที่เปิดหน้านี้ ในเครื่องของท่าน</p>
+    <ul id="tests" class="tests"></ul>
+  </section>
+  <section class="card prose">
+    <h2>สิ่งที่คนต้องตรวจเอง</h2>
+    <ul>
+      <li>สูตรที่ใช้ตรงกับสูตรที่กำหนดไว้ในสัญญา</li>
+      <li>แยกรายการถูกต้อง และผลรวมทุกกลุ่มเท่ากับค่างานตามสัญญา</li>
+      <li>วันเปิดซอง วันส่งมอบ และวันสิ้นสุดสัญญา ตรงกับเอกสารจริง</li>
+      <li>ดัชนีตรงกับประกาศกระทรวงพาณิชย์ฉบับล่าสุด</li>
+    </ul>
+    <p>ก่อนอนุมัติเงิน ให้คำนวณซ้ำด้วยโปรแกรม CUCEM-K ของสำนักงบประมาณ ถ้าค่า K ต่างกันแม้ 0.001 ให้หาสาเหตุก่อน</p>
+  </section>
+</div>
+</main>
+
+<div id="report"></div>
+<footer>เครื่องมือช่วยเจ้าหน้าที่ ผลลัพธ์เป็นร่าง ต้องตรวจกับสัญญาและประกาศต้นฉบับก่อนใช้ กรณีมีข้อสงสัย คำวินิจฉัยของสำนักงบประมาณเป็นที่สิ้นสุด</footer>
+
+<script src="data/k-index.js"></script>
+<script src="assets/k-core.js"></script>
+<script src="assets/rules.js"></script>
+<script src="assets/import.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
